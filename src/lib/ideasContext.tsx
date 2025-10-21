@@ -14,8 +14,8 @@ export interface IdeaNodeData {
   extensions: string[];
   startMs: number;
   endMs: number;
-  sentenceIds: string[]; // Track which sentences generated this idea
-  enriched: boolean; // Track if enrichment is complete
+  sentenceIds: string[];
+  enriched: boolean;
 }
 
 interface IdeasContextValue {

@@ -1,7 +1,6 @@
 import dotenv from "dotenv";
 import OpenAI from "openai";
 
-// Ensure env vars are loaded even if this module is imported before server/index config
 dotenv.config();
 
 const IDEA_PROMPT = `You are a transcript summarizer. Convert the input into one standalone idea node.  
@@ -9,7 +8,7 @@ const IDEA_PROMPT = `You are a transcript summarizer. Convert the input into one
 Rules:  
 - Capture one clear action, want, or fact (event-style)  
 - Max 12 words  
-- Always use explicit subjects ("She went...", "The store didn't...")  
+- Always use explicit subjects ("She went...","He said...","The store didn't...")  
 - Self-contained: do not assume past or future sentences  
 - No filler or commentary  
 - Use → if it helps compress  
@@ -37,14 +36,9 @@ Respond ONLY with valid JSON:
 }`;
 
 
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
 async function callOpenAI(prompt, userContent) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is not set");
-  }
-
-  const client = new OpenAI({ apiKey });
-
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
     messages: [
@@ -56,58 +50,26 @@ async function callOpenAI(prompt, userContent) {
   });
 
   const content = response.choices?.[0]?.message?.content?.trim();
-  if (!content) {
-    throw new Error("Empty response from OpenAI");
-  }
+  if (!content) throw new Error("Empty response from OpenAI");
 
-  console.debug("[AI] raw content:", content);
-
-  let parsed;
-  try {
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    const jsonText = jsonMatch ? jsonMatch[0] : content;
-    parsed = JSON.parse(jsonText);
-  } catch (e) {
-    throw new Error(`Failed to parse JSON from OpenAI: ${e.message}`);
-  }
-
-  return parsed;
+  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  const jsonText = jsonMatch ? jsonMatch[0] : content;
+  return JSON.parse(jsonText);
 }
 
 export async function generateFastIdea(text) {
-  const userPrompt = `Text:\n${text}\n\nRespond with JSON only.`;
-  const parsed = await callOpenAI(IDEA_PROMPT, userPrompt);
-
-  if (!parsed || typeof parsed !== "object" || typeof parsed.idea !== "string") {
-    throw new Error("OpenAI response missing 'idea' string");
-  }
-
-  console.debug("[AI] fast idea:", parsed.idea);
-  
-  return {
-    idea: parsed.idea.trim()
-  };
+  const parsed = await callOpenAI(IDEA_PROMPT, `Text:\n${text}\n\nRespond with JSON only.`);
+  if (!parsed?.idea) throw new Error("OpenAI response missing 'idea' string");
+  return { idea: parsed.idea.trim() };
 }
 
 export async function enrichIdea(text, existingIdea) {
-  const userPrompt = `Original text:\n${text}\n\nExisting idea: "${existingIdea}"\n\nRespond with JSON only.`;
-  const parsed = await callOpenAI(ENRICH_PROMPT, userPrompt);
-
-  if (!parsed || typeof parsed !== "object" || typeof parsed.idea !== "string") {
-    throw new Error("OpenAI enrichment response missing 'idea' string");
-  }
-
-  console.debug("[AI] enriched idea:", parsed.idea);
-  console.debug("[AI] enriched answer:", parsed.answer);
-  console.debug("[AI] enriched extensions:", parsed.extensions);
+  const parsed = await callOpenAI(ENRICH_PROMPT, `Original text:\n${text}\n\nExisting idea: "${existingIdea}"\n\nRespond with JSON only.`);
+  if (!parsed?.idea) throw new Error("OpenAI enrichment response missing 'idea' string");
   
   return {
     idea: parsed.idea.trim(),
-    answer: parsed.answer ? parsed.answer.trim() : null,
-    extensions: parsed.extensions && Array.isArray(parsed.extensions) 
-      ? parsed.extensions.map(ext => ext.trim()).filter(ext => ext.length > 0)
-      : []
+    answer: parsed.answer?.trim() || null,
+    extensions: parsed.extensions?.map(ext => ext.trim()).filter(ext => ext.length > 0) || []
   };
 }
-
-

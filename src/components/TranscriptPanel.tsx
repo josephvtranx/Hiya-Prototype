@@ -18,6 +18,7 @@ const TranscriptPanel = () => {
     interimResults: true,
     autoRestartOnNetworkError: false,
     onFinalResult: (text, meta) => {
+      console.log("Final result:", text);
       const newSentence = { text, startMs: meta.startMs, endMs: meta.endMs, id: uuidv4() };
       // Add to ALL sentences for display
       setAllSentences((prev) => [...prev, newSentence]);
@@ -25,6 +26,8 @@ const TranscriptPanel = () => {
       setPending((prev) => [...prev, newSentence]);
     },
   });
+
+  console.log("Speech status:", { isSupported, isRecording, error });
 
   // Flush when: 2 sentences are pending, or after 5s since last pending add
   useEffect(() => {
@@ -36,7 +39,7 @@ const TranscriptPanel = () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         void flushPending();
-      }, 5000) as unknown as number;
+      }, 3000) as unknown as number;
     }
     return () => {
       if (timerRef.current) {
@@ -52,7 +55,6 @@ const TranscriptPanel = () => {
     const toSend = pending;
     setPending([]);
     
-    // Add sentences to context for tracking
     toSend.forEach(sentence => {
       addSentence({
         id: sentence.id,
@@ -63,11 +65,9 @@ const TranscriptPanel = () => {
     });
     
     try {
-      // Phase 1: Fast idea generation
       const fastNode = await postFastIdeas(toSend);
       addIdea({ ...fastNode, sentenceIds: toSend.map(s => s.id) });
       
-      // Phase 2: Background enrichment
       const text = toSend.map(s => s.text).join(" ");
       enrichIdea(fastNode.id, text, fastNode.idea)
         .then(enrichment => {
@@ -78,11 +78,7 @@ const TranscriptPanel = () => {
             enriched: true,
           });
         })
-        .catch(e => {
-          console.error("Failed to enrich idea", e);
-          // Mark as enriched even if failed to avoid infinite retry
-          updateIdea(fastNode.id, { enriched: true });
-        });
+        .catch(() => updateIdea(fastNode.id, { enriched: true }));
         
     } catch (e) {
       console.error("Failed to generate fast idea", e);

@@ -72,6 +72,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
 	}, []);
 
 	const isSupported = Boolean(RecognitionCtor);
+	console.log("Speech recognition support:", { isSupported, RecognitionCtor: !!RecognitionCtor });
 const recognitionRef = useRef<SpeechRecognition | null>(null);
 const micStreamRef = useRef<MediaStream | null>(null);
 	const shouldContinueRef = useRef<boolean>(false);
@@ -94,7 +95,6 @@ const micStreamRef = useRef<MediaStream | null>(null);
 		// Hint to return only the best hypothesis
 		(RecognitionCtor as any) && ((recognition as any).maxAlternatives = 1);
 
-		console.debug("[STT] init recognition", { language, continuous, interimResults });
 
 		recognition.onresult = (event: SpeechRecognitionEvent) => {
 			let finalTexts: string[] = [];
@@ -207,6 +207,7 @@ const micStreamRef = useRef<MediaStream | null>(null);
 	}, [RecognitionCtor, isSupported, language, continuous, interimResults]);
 
 const start = useCallback(() => {
+    console.log("Start button clicked", { isSupported, hasRecognition: !!recognitionRef.current });
     if (!isSupported || !recognitionRef.current) return;
     setError(undefined);
     setInterimText("");
@@ -216,14 +217,16 @@ const start = useCallback(() => {
 		sessionStartEpochMsRef.current = Date.now();
     // Preflight microphone access to avoid opaque network errors
     if (navigator?.mediaDevices?.getUserMedia) {
+        console.log("Requesting microphone access...");
         navigator.mediaDevices
             .getUserMedia({ audio: true })
             .then((stream) => {
+                console.log("Microphone access granted");
                 micStreamRef.current = stream;
                 // Give the device a brief moment to initialize
                 setTimeout(() => {
                     try {
-                        console.debug("[STT] start() called after mic preflight");
+                        console.log("Starting speech recognition...");
                         recognitionRef.current!.start();
                     } catch (e) {
                         console.warn("[STT] start() error (often harmless if already started)", e);
