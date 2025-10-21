@@ -24,8 +24,8 @@ Rules for "answer":
 - Do not invent details beyond what was said  
 
 Rules for "extensions":  
-- Always include 2–3 natural conversation continuers  
-- These can be follow-up questions, related pivots, or short personal connections  
+- Always include 2 to 3 natural conversation continuers  
+- These can be follow-up questions or short personal connections  
 - Keep them conversational, short, and natural  
 
 Respond ONLY with valid JSON:  

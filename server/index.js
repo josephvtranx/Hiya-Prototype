@@ -73,7 +73,6 @@ app.post("/ideas/enrich", async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 });
-
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 
 if (process.env.NODE_ENV !== "test") {
