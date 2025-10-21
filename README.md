@@ -1,73 +1,72 @@
-# Welcome to your Lovable project
+# Hiya Prototype - Speech-to-Idea Capture System
 
-## Project info
+A real-time conversation capture tool that turns speech into live transcripts, auto-summarizes ideas, and suggests follow-ups with two-phase AI processing.
 
-**URL**: https://lovable.dev/projects/c30ffd65-1382-43ef-ad94-6eaa014688ca
+## 🚀 Features
 
-## How can I edit this code?
+- **Real-time Speech Transcription**: Web Speech API captures voice in real-time
+- **Two-Phase AI Processing**: 
+  - Phase 1: Fast idea generation (immediate feedback)
+  - Phase 2: Background enrichment (answers + conversation extensions)
+- **Three-Column Layout**: Transcript, Idea Nodes, Actions Panel
+- **Smart Batching**: Processes every 2 sentences or 3 seconds
+- **Visual Indicators**: Loading states and completion markers
 
-There are several ways of editing your application.
+## 🛠️ Tech Stack
 
-**Use Lovable**
+- **Frontend**: React, TypeScript, Vite, Tailwind CSS, shadcn-ui
+- **Backend**: Node.js, Express, OpenAI GPT-4o-mini
+- **Speech**: Web Speech API (browser-native)
+- **State**: React Context, TanStack Query
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/c30ffd65-1382-43ef-ad94-6eaa014688ca) and start prompting.
+## 📦 Setup Instructions
 
-Changes made via Lovable will be committed automatically to this repo.
+1. **Clone and Install**:
+   ```bash
+   git clone <your-repo-url>
+   cd Hiya-Prototype
+   npm install
+   ```
 
-**Use your preferred IDE**
+2. **Environment Setup**:
+   ```bash
+   cp .env.example .env
+   # Edit .env and add your OpenAI API key:
+   # OPENAI_API_KEY=your_actual_api_key_here
+   ```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+3. **Run Development Server**:
+   ```bash
+   npm run dev
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+4. **Open Application**:
+   - Frontend: http://localhost:8080
+   - Backend: http://localhost:3000
 
-Follow these steps:
+## 🎯 How It Works
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+1. **Speak** → Web Speech API captures voice
+2. **Transcribe** → Text appears in real-time
+3. **Process** → AI generates fast ideas immediately
+4. **Enrich** → Background processing adds answers + extensions
+5. **Interact** → Click ideas to see responses and conversation starters
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 🔧 API Endpoints
 
-# Step 3: Install the necessary dependencies.
-npm i
+- `POST /api/ideas/fast` - Fast idea generation
+- `POST /api/ideas/enrich` - Background enrichment
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## 🌐 Browser Compatibility
 
-**Edit a file directly in GitHub**
+- ✅ Chrome/Edge (recommended)
+- ✅ Safari (good support)
+- ⚠️ Firefox (limited support)
+- ❌ Arc Browser (known issues)
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 📝 Notes
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/c30ffd65-1382-43ef-ad94-6eaa014688ca) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- Requires microphone permission
+- Needs internet connection for AI processing
+- Works best in Chrome/Edge browsers
+- OpenAI API key required for AI features
