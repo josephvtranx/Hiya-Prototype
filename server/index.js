@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import { v4 as uuidv4 } from "uuid";
-import { generateFastIdea, enrichIdea } from "./services/ai.js";
+import { generateFastIdea, enrichIdea, summarizeTranscript } from "./services/ai.js";
 
 dotenv.config();
 
@@ -40,6 +40,7 @@ app.post("/ideas/fast", async (req, res) => {
       idea: aiResult.idea,
       answer: null,
       extensions: [],
+      pivots: [],
       startMs,
       endMs,
       sentenceIds: sentences.map(s => s.id || uuidv4()),
@@ -65,10 +66,25 @@ app.post("/ideas/enrich", async (req, res) => {
       idea: aiResult.idea,
       answer: aiResult.answer,
       extensions: aiResult.extensions,
+      pivots: aiResult.pivots,
       enriched: true,
     };
 
     return res.json({ enrichment });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/transcript/summarize", async (req, res) => {
+  try {
+    const { text } = req.body;
+    if (!text || typeof text !== "string" || text.trim().length === 0) {
+      return res.status(400).json({ error: "Text is required and must be a non-empty string" });
+    }
+
+    const aiResult = await summarizeTranscript(text);
+    return res.json({ summary: aiResult.summary });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }

@@ -12,21 +12,31 @@ export interface IdeaNodeData {
   idea: string;
   answer: string | null;
   extensions: string[];
+  pivots: string[];
   startMs: number;
   endMs: number;
   sentenceIds: string[];
   enriched: boolean;
 }
 
+export interface PastSummary {
+  id: string;
+  summary: string;
+  timestamp: number;
+  sentenceCount: number;
+}
+
 interface IdeasContextValue {
   ideas: IdeaNodeData[];
   sentences: SentenceData[];
   selectedNodeId: string | null;
+  pastSummaries: PastSummary[];
   addIdea: (node: IdeaNodeData) => void;
   addSentence: (sentence: SentenceData) => void;
   updateIdea: (nodeId: string, updates: Partial<IdeaNodeData>) => void;
   setSelectedNodeId: (id: string | null) => void;
   clearIdeas: () => void;
+  addPastSummary: (summary: PastSummary) => void;
 }
 
 const IdeasContext = createContext<IdeasContextValue | undefined>(undefined);
@@ -35,6 +45,7 @@ export function IdeasProvider({ children }: { children: React.ReactNode }) {
   const [ideas, setIdeas] = useState<IdeaNodeData[]>([]);
   const [sentences, setSentences] = useState<SentenceData[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [pastSummaries, setPastSummaries] = useState<PastSummary[]>([]);
 
   const addIdea = useCallback((node: IdeaNodeData) => {
     setIdeas((prev) => [node, ...prev]);
@@ -50,6 +61,10 @@ export function IdeasProvider({ children }: { children: React.ReactNode }) {
     ));
   }, []);
 
+  const addPastSummary = useCallback((summary: PastSummary) => {
+    setPastSummaries((prev) => [summary, ...prev]);
+  }, []);
+
   const clearIdeas = useCallback(() => {
     setIdeas([]);
     setSentences([]);
@@ -60,12 +75,14 @@ export function IdeasProvider({ children }: { children: React.ReactNode }) {
     ideas, 
     sentences, 
     selectedNodeId, 
+    pastSummaries,
     addIdea, 
     addSentence, 
     updateIdea,
     setSelectedNodeId, 
-    clearIdeas 
-  }), [ideas, sentences, selectedNodeId, addIdea, addSentence, updateIdea, setSelectedNodeId, clearIdeas]);
+    clearIdeas,
+    addPastSummary
+  }), [ideas, sentences, selectedNodeId, pastSummaries, addIdea, addSentence, updateIdea, setSelectedNodeId, clearIdeas, addPastSummary]);
 
   return <IdeasContext.Provider value={value}>{children}</IdeasContext.Provider>;
 }

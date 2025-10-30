@@ -53,8 +53,24 @@ const ActionsPanel = ({ selectedNode }: ActionsPanelProps) => {
             </div>
           )}
           
-          {/* Fallback if no extensions */}
-          {(!selectedNode.extensions || selectedNode.extensions.length === 0) && !selectedNode.answer && (
+          {/* Show conversation pivots */}
+          {selectedNode.pivots && selectedNode.pivots.length > 0 && (
+            <div className="bg-accent/20 rounded-xl p-4 border border-accent/30">
+              <h3 className="text-sm font-medium text-accent-foreground mb-3">Conversation Pivots</h3>
+              <div className="space-y-2">
+                {selectedNode.pivots.map((pivot, index) => (
+                  <div key={index} className="text-sm text-accent-foreground leading-relaxed p-2 bg-background rounded-lg border border-accent/20">
+                    {pivot}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Fallback if no extensions or pivots */}
+          {(!selectedNode.extensions || selectedNode.extensions.length === 0) && 
+           (!selectedNode.pivots || selectedNode.pivots.length === 0) && 
+           !selectedNode.answer && (
             <div className="bg-secondary rounded-xl p-4 border border-border">
               <h3 className="text-sm font-medium text-foreground mb-2">No Extensions Available</h3>
               <p className="text-sm text-muted-foreground">No conversation ideas were generated for this topic.</p>

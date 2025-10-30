@@ -3,6 +3,18 @@ import OpenAI from "openai";
 
 dotenv.config();
 
+const SUMMARIZE_PROMPT = `You are a conversation summarizer. Create a concise summary of the given transcript.
+
+Rules:
+- Summarize the main points in 2-3 sentences
+- Focus on key topics, decisions, or insights discussed
+- Use clear, direct language
+- Maintain the conversational tone
+- Do not add information not present in the transcript
+
+Respond ONLY with valid JSON:
+{"summary": "..."}`;
+
 const IDEA_PROMPT = `You are a transcript summarizer. Convert the input into one standalone idea node.  
 
 Rules:  
@@ -28,11 +40,18 @@ Rules for "extensions":
 - These can be follow-up questions or short personal connections  
 - Keep them conversational, short, and natural  
 
+Rules for "pivots":  
+- Always include 2 to 3 conversation pivots that shift the topic naturally  
+- These should be related but different angles or directions  
+- Examples: "What about...", "Speaking of...", "That reminds me...", "On a different note..."  
+- Keep them conversational and natural  
+
 Respond ONLY with valid JSON:  
 {
   "idea": "...",
   "answer": "...",     // include only if the input was a question
-  "extensions": ["...", "..."]
+  "extensions": ["...", "..."],
+  "pivots": ["...", "..."]
 }`;
 
 
@@ -57,6 +76,12 @@ async function callOpenAI(prompt, userContent) {
   return JSON.parse(jsonText);
 }
 
+export async function summarizeTranscript(text) {
+  const parsed = await callOpenAI(SUMMARIZE_PROMPT, `Transcript:\n${text}\n\nRespond with JSON only.`);
+  if (!parsed?.summary) throw new Error("OpenAI summary response missing 'summary' string");
+  return { summary: parsed.summary.trim() };
+}
+
 export async function generateFastIdea(text) {
   const parsed = await callOpenAI(IDEA_PROMPT, `Text:\n${text}\n\nRespond with JSON only.`);
   if (!parsed?.idea) throw new Error("OpenAI response missing 'idea' string");
@@ -70,6 +95,7 @@ export async function enrichIdea(text, existingIdea) {
   return {
     idea: parsed.idea.trim(),
     answer: parsed.answer?.trim() || null,
-    extensions: parsed.extensions?.map(ext => ext.trim()).filter(ext => ext.length > 0) || []
+    extensions: parsed.extensions?.map(ext => ext.trim()).filter(ext => ext.length > 0) || [],
+    pivots: parsed.pivots?.map(pivot => pivot.trim()).filter(pivot => pivot.length > 0) || []
   };
 }
