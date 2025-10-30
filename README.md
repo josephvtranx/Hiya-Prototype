@@ -2,7 +2,7 @@
 
 A real-time conversation capture tool that turns speech into live transcripts, auto-summarizes ideas, and suggests follow-ups with two-phase AI processing.
 
-## 🚀 Features
+##  Features
 
 - **Real-time Speech Transcription**: Web Speech API captures voice in real-time
 - **Two-Phase AI Processing**: 
@@ -12,14 +12,14 @@ A real-time conversation capture tool that turns speech into live transcripts, a
 - **Smart Batching**: Processes every 2 sentences or 3 seconds
 - **Visual Indicators**: Loading states and completion markers
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Frontend**: React, TypeScript, Vite, Tailwind CSS, shadcn-ui
 - **Backend**: Node.js, Express, OpenAI GPT-4o-mini
 - **Speech**: Web Speech API (browser-native)
 - **State**: React Context, TanStack Query
 
-## 📦 Setup Instructions
+##  Setup Instructions
 
 1. **Clone and Install**:
    ```bash
@@ -44,7 +44,7 @@ A real-time conversation capture tool that turns speech into live transcripts, a
    - Frontend: http://localhost:8080
    - Backend: http://localhost:3000
 
-## 🎯 How It Works
+##  How It Works
 
 1. **Speak** → Web Speech API captures voice
 2. **Transcribe** → Text appears in real-time
@@ -57,14 +57,14 @@ A real-time conversation capture tool that turns speech into live transcripts, a
 - `POST /api/ideas/fast` - Fast idea generation
 - `POST /api/ideas/enrich` - Background enrichment
 
-## 🌐 Browser Compatibility
+##  Browser Compatibility
 
-- ✅ Chrome/Edge (recommended)
-- ✅ Safari (good support)
-- ⚠️ Firefox (limited support)
-- ❌ Arc Browser (known issues)
+-  Chrome/Edge (recommended)
+-  Safari (good support)
+-  Firefox (limited support)
+-  Arc Browser (known issues)
 
-## 📝 Notes
+##  Notes
 
 - Requires microphone permission
 - Needs internet connection for AI processing
